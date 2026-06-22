@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECHO CART</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    header {
+        background-color: #4CAF50;
+        color: white;
+        width: 100%;
+        padding: 20px;
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    main {
+        margin-top: 50px;
+        text-align: center;
+    }
+    button {
+        margin: 10px;
+        padding: 15px 25px;
+        font-size: 16px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+        background-color: #4CAF50;
+        color: white;
+    }
+    button:hover {
+        background-color: #45a049;
+    }
+</style>
+</head>
+<body>
+<header>ECHO CART - Smart Scanner</header>
+
+<main>
+    <h2>Welcome to Echo Cart!</h2>
+    <button onclick="window.location.href='/scanner'">Start Scanner</button>
+    <button onclick="window.location.href='/cart'">View Cart</button>
+</main>
+</body>
+</html>

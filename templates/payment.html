@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment</title>
+    <style>
+        /* Global reset */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+
+            /* Professional soft gradient background */
+            background: linear-gradient(135deg, #e9eff5, #f7f9fc);
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 32px 28px;
+            border-radius: 18px;
+            text-align: center;
+            width: 340px;
+
+            /* Elegant shadow */
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+
+            /* Subtle animation */
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a73e8; /* GPay blue */
+        }
+
+        p {
+            margin: 6px 0;
+            color: #444;
+            font-size: 14px;
+        }
+
+        p b {
+            font-size: 15px;
+            color: #222;
+        }
+
+        p:last-of-type {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        img {
+            width: 220px;
+            margin: 18px auto;
+            padding: 14px;
+            background: #f5f7fa;
+            border-radius: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>GPay</h2>
+        <p><b>EchoCart</b></p>
+        <p>Amount: ₹{{ amount }}</p>
+        <img src="data:image/png;base64,{{ qr_code }}">
+        <p>Scan to Pay</p>
+    </div>
+</body>
+</html>

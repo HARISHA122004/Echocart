@@ -1,0 +1,7 @@
+Flask
+mysql-connector-python
+pyttsx3
+qrcode[pil]
+pillow
+
+

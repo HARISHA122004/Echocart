@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: url("/static/CARTLOGIN.png") no-repeat center center/cover;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 350px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 95%;
+            padding: 12px;
+            border: none;
+            margin-top: 15px;
+            background: #56bbea;
+            color: white;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #dbd0e8;
+        }
+
+        .switch {
+            margin-top: 12px;
+            color: #56bbea;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+        
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="login-box">
+    <h2>Login</h2>
+
+    <input type="text" id="login-user" placeholder="Username">
+    <input type="password" id="login-pass" placeholder="Password">
+
+    <p class="error" id="login-error"></p>
+
+    <button onclick="login()">Login</button>
+
+    <p class="switch" onclick="showSignup()">Don't have an account? Sign Up</p>
+</div>
+
+
+<div class="container" id="signup-box" style="display:none;">
+    <h2>Sign Up</h2>
+
+    <input type="text" id="signup-user" placeholder="Create Username">
+    <input type="password" id="signup-pass" placeholder="Create Password">
+    <input type="password" id="signup-cpass" placeholder="Confirm Password">
+
+    <p class="error" id="signup-error"></p>
+
+    <button onclick="signup()">Create Account</button>
+
+    <p class="switch" onclick="showLogin()">Already have an account? Login</p>
+</div>
+
+
+
+<script>
+function showSignup() {
+    document.getElementById("login-box").style.display = "none";
+    document.getElementById("signup-box").style.display = "block";
+}
+
+function showLogin() {
+    document.getElementById("signup-box").style.display = "none";
+    document.getElementById("login-box").style.display = "block";
+}
+
+
+// ------------------ LOGIN --------------------
+function login() {
+    let username = document.getElementById("login-user").value;
+    let password = document.getElementById("login-pass").value;
+
+    fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({ username, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "ok") {
+            window.location.href = "/scanner";   // redirect to app
+        } else {
+            document.getElementById("login-error").innerText = data.message;
+        }
+    });
+}
+
+
+// ------------------ SIGNUP --------------------
+function signup() {
+    let username = document.getElementById("signup-user").value;
+    let password = document.getElementById("signup-pass").value;
+    let cpass = document.getElementById("signup-cpass").value;
+
+    if (password !== cpass) {
+        document.getElementById("signup-error").innerText = "Passwords do not match!";
+        return;
+    }
+
+    fetch("/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({ username, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "ok") {
+            alert("Account Created! Please Login.");
+            showLogin();
+        } else {
+            document.getElementById("signup-error").innerText = data.message;
+        }
+    });
+}
+</script>
+
+</body>
+</html>

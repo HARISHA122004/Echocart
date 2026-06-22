@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Barcode Scanner</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        /* ---------- BACKGROUND ADDED (FIXED) ---------- */
+        body {
+            font-family: 'Segoe UI', Arial;
+            padding: 20px;
+            text-align: center;
+
+            /* Subtle supermarket background */
+            background-image:
+                linear-gradient(
+    rgba(255, 255, 255, 0.40),
+    rgba(255, 255, 255, 0.40)
+),
+
+                url("/static/supermart-bg.jpg");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* ---------- EXISTING STYLES (UNCHANGED) ---------- */
+        #reader {
+            width: 100%;
+            max-width: 400px;
+            margin: auto;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #info {
+            background: #fff;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 12px 24px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            background: #007bff;
+            color: white;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #scanMoreBtn {
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Barcode Scanner</h1>
+
+<div id="reader"></div>
+
+<div id="info">
+    <h3>Product Info:</h3>
+    <pre id="productInfo" style="white-space: pre-wrap;">Waiting for barcode...</pre>
+</div>
+
+<div id="controls">
+    <button id="verifyBtn" onclick="verifyProduct()" disabled>Verify Product</button>
+    <button id="addBtn" onclick="addToCart()" disabled>Add to Cart</button>
+    
+    <button id="scanMoreBtn" onclick="restartScanner()" style="display:none;">
+        Scan Another Item
+    </button>
+    
+    <button onclick="window.location='/cart'" style="background: #6c757d;">
+        View Cart
+    </button>
+</div>
+
+<script>
+let scanner;
+let lastBarcode = null;
+let verified = false;
+window.lastProductData = null;
+
+/* ---------------- INITIALIZE SCANNER ---------------- */
+
+function startCamera() {
+    scanner = new Html5Qrcode("reader");
+    scanner.start(
+        { facingMode: "environment" }, 
+        { fps: 20, qrbox: 250 },
+        onScanSuccess
+    ).catch(err => console.error("Camera start error:", err));
+}
+
+function onScanSuccess(code) {
+    if (code === lastBarcode) return;
+    lastBarcode = code;
+
+    scanner.stop().then(() => {
+        fetch('/scan', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ barcode: code })
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("productInfo").textContent =
+                data.text || "Unknown product";
+
+            if (data.status === "ok") {
+                window.lastProductData = {
+                    name: data.product.name,
+                    price: data.product.price,
+                    weight: data.product.weight || null
+                };
+                document.getElementById("verifyBtn").disabled = false;
+                document.getElementById("scanMoreBtn").style.display = "inline-block";
+            } else {
+                window.lastProductData = null;
+                document.getElementById("scanMoreBtn").style.display = "inline-block";
+            }
+        });
+    });
+}
+
+startCamera();
+
+/* ---------------- RESTART SCANNING ---------------- */
+
+function restartScanner() {
+    lastBarcode = null;
+    verified = false;
+    window.lastProductData = null;
+
+    document.getElementById("productInfo").textContent = "Waiting for barcode...";
+    document.getElementById("verifyBtn").disabled = true;
+    document.getElementById("addBtn").disabled = true;
+    document.getElementById("scanMoreBtn").style.display = "none";
+
+    startCamera();
+}
+
+/* ---------------- PRODUCT VERIFICATION ---------------- */
+
+function verifyProduct() {
+    fetch("/verify_product", { method: "POST" })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "ok") {
+                alert("Product verified successfully!");
+                verified = true;
+                document.getElementById("addBtn").disabled = false;
+                document.getElementById("verifyBtn").disabled = true;
+            } else {
+                alert("Match failed! Please show the product clearly.");
+            }
+        });
+}
+
+/* ---------------- ADD TO CART ---------------- */
+
+function addToCart() {
+    if (!verified || !window.lastProductData) {
+        alert("Product not verified yet!");
+        return;
+    }
+
+    fetch("/add_to_cart", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(window.lastProductData)
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Added to cart!");
+        restartScanner();
+    });
+}
+</script>
+
+</body>
+</html>
